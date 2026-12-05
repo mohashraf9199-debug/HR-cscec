@@ -11,5 +11,5 @@
       المفتاح بيتكتب مرة واحدة على الموبايل وبيتحفظ عليه.
    ═══════════════════════════════════════════════════════ */
 window.HR_CONFIG = {
-  apiUrl: ''
+  apiUrl: 'https://script.google.com/macros/s/AKfycbxr_sHOIPjI9OGBBBuLVvbxcyIYofWTbVa1_6Ks3sAMtmhNmWbp4wMzhZXjROq8bQzi/exec'
 };
