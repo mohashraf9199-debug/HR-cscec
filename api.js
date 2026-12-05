@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════
-   HR System — api.js (تطبيق الموبايل / PWA) v7.3
+   HR System — api.js (تطبيق الموبايل / PWA) v7.11
    • بديل google.script.run: نفس الواجهة بالظبط، بس بتكلّم الـ API (Apps Script doPost) بـ fetch
    • شاشة الربط (لينك الـ API + مفتاح الربط) — مرة واحدة على كل موبايل
    • Service Worker: يفتح من غير نت + إشعار بالتحديثات
@@ -9,7 +9,19 @@
   var CFG_KEY='hr_api', TIMEOUT=60000;
 
   // ═══ الإعدادات المحفوظة على الموبايل ═══
-  function cfg(){ try{ return JSON.parse(localStorage.getItem(CFG_KEY)||'null'); }catch(e){ return null; } }
+  // [v7.11] لينك الـ API ممكن ييجي من config.js على GitHub (زي باقي المشاريع) — ولو موجود هو اللي بيكسب.
+  // المفتاح بس هو اللي بيتحفظ على الموبايل (مايتحطش في الريبو لأنه Public)
+  function confUrl_(){
+    var u=String((window.HR_CONFIG && window.HR_CONFIG.apiUrl) || '').trim();
+    return /^https:\/\/script\.google(usercontent)?\.com\/\S+$/.test(u) ? u : '';
+  }
+  window.hrConfUrl_ = confUrl_;
+  function cfg(){
+    var c=null; try{ c=JSON.parse(localStorage.getItem(CFG_KEY)||'null'); }catch(e){}
+    var u=confUrl_();
+    if(u) return (c && c.token) ? {url:u, token:c.token, at:c.at} : null;
+    return c;
+  }
   function setCfg(c){ try{ if(c) localStorage.setItem(CFG_KEY, JSON.stringify(c)); else localStorage.removeItem(CFG_KEY); }catch(e){} }
   window.hrApiCfg_ = cfg;
 
@@ -29,21 +41,57 @@
   window.addEventListener('hashchange', function(){ if(parseSetup_()) location.reload(); });   // لو التطبيق كان مفتوح وفتحت لينك الربط
 
   // ═══ النداء على الـ API ═══
+  // [v7.12] طلبات القراية بتتعاد لوحدها مرتين لو النت/Google اتأخروا أو قطعوا لحظة (زي لما الموبايل يصحى أو يغيّر من واي فاي لـ 4G)
+  // — قبل كده أي قطع لحظي كان بيطلع "مفيش نت" على طول
+  var READS={getBootData:1,getStats:1,getLogPage:1,getDayForEdit:1,getStatDetails:1,getHolidays:1,ping:1,getSettingsUI:1,previewDay:1,getThumbs:1};
+  function transient_(e){ return e && (e.code==='TIMEOUT' || e.code==='NET' || e.code==='HTMLRESP' || /HTTP 5\d\d|HTTP 429|Failed to fetch|Load failed|NetworkError|network/i.test(String(e.message||e))); }
   function call(fn, args){
+    var waits = READS[fn] ? [1200, 3000] : [], n=0;
+    function attempt(){
+      return call1(fn, args).catch(function(e){
+        if(n<waits.length && transient_(e)){ var w=waits[n++]; return new Promise(function(r){ setTimeout(r, w); }).then(attempt); }
+        throw e;
+      });
+    }
+    return attempt().catch(classify_);
+  }
+  // بعد ما المحاولات تخلص: "Failed to fetch" ممكن تبقى مفيش نت، أو إن Google رجّعت صفحة (تسجيل دخول/خطأ) بدل الـ API.
+  // بنجرّب النت بطلب صغير لـ Google: لو وصل يبقى النت شغال والمشكلة في الشيت/النشر
+  function classify_(e){
+    if(!e || e.code!=='NET') throw e;
+    return probeNet_().then(function(online){
+      if(!online) throw e;
+      var x=new Error('⚠️ النت شغال، بس الشيت مش بيرد. في Apps Script: Deploy ← Manage deployments ← ✏️ ← Execute as: Me · Who has access: Anyone · Version: New version ← Deploy'+(confUrl_() ? ' — واتأكد إن اللينك في config.js على GitHub هو نفس "Web app URL"' : ''));
+      x.code='APIDOWN'; throw x;
+    });
+  }
+  function call1(fn, args){
     var c=cfg();
     if(!c){ var e0=new Error('📱 التطبيق لسه مش مربوط بالشيت'); e0.code='SETUP'; showSetup_(); return Promise.reject(e0); }
     var ctrl = window.AbortController ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, TIMEOUT) : null;
     return fetch(c.url, {method:'POST', redirect:'follow', cache:'no-store', signal: ctrl ? ctrl.signal : undefined,
                          headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({fn:fn, args:args, token:c.token})})
-      .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); })
+      .then(function(r){ if(!r.ok){ var he=new Error('HTTP '+r.status); if(r.status>=500||r.status===429) he.code='NET'; throw he; } return r.text(); })
       .then(function(t){
         var j; try{ j=JSON.parse(t); }catch(e){
-          throw new Error(/<html|<!doctype/i.test(t) ? '⚠️ الـ API مش متاح — اتأكد إنه منشور بـ Who has access = Anyone' : 'رد غير مفهوم من السيرفر'); }
+          var he=new Error(/<html|<!doctype/i.test(t) ? '⚠️ الـ API مش متاح — اتأكد إنه منشور بـ Who has access = Anyone' : 'رد غير مفهوم من السيرفر');
+          if(/<html|<!doctype/i.test(t)) he.code='HTMLRESP';   // Google ساعات بترجّع صفحة خطأ مؤقتة → تتعاد
+          throw he; }
         if(j.error){ var er=new Error(j.error); er.code=j.code; if(j.code==='AUTH') showSetup_(j.error); throw er; }
         return j.result;
-      }, function(e){ throw (e && e.name==='AbortError') ? new Error('timeout — الشبكة بطيئة') : e; })
+      }, function(e){
+        if(e && e.name==='AbortError'){ var to=new Error('⏳ الشيت اتأخر في الرد'); to.code='TIMEOUT'; throw to; }
+        var ne=new Error((e && e.message) || 'Failed to fetch'); ne.code='NET'; throw ne;
+      })
       .then(function(v){ if(timer) clearTimeout(timer); return v; }, function(e){ if(timer) clearTimeout(timer); throw e; });
+  }
+
+  function probeNet_(){
+    if(navigator.onLine===false) return Promise.resolve(false);
+    var t=new Promise(function(res){ setTimeout(function(){ res(false); }, 5000); });
+    var f=fetch('https://www.gstatic.com/generate_204?'+Date.now(), {mode:'no-cors', cache:'no-store'}).then(function(){ return true; }, function(){ return false; });
+    return Promise.race([f,t]);
   }
 
   // ═══ google.script.run — نفس الشكل اللي الواجهة متعوّدة عليه ═══
@@ -69,7 +117,9 @@
       '<div class="sheet-hd"><span>📱 ربط التطبيق بالشيت</span></div>'+
       (why ? '<div class="notice err">'+esc(why)+'</div>' : '')+
       '<p class="hint" style="margin:-4px 0 12px;font-size:12.5px">مرة واحدة بس: من الشيت افتح <b>⚙️ HR System ← 📱 ربط تطبيق الموبايل</b> واضغط "📧 ابعت لينك الربط" — وافتح اللينك من الموبايل ده. أو الصق البيانات هنا:</p>'+
-      '<div class="f"><label for="su_url">لينك الـ API (Web App)</label><input id="su_url" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" value="'+esc(c.url||'')+'"></div>'+
+      (confUrl_()
+        ? '<div class="notice" style="font-size:12.5px;background:rgba(98,211,148,.12);color:var(--c-green);border-color:rgba(98,211,148,.25)">✓ لينك الـ API جاي من <b>config.js</b> على GitHub — محتاج المفتاح بس</div><input id="su_url" type="hidden" value="'+esc(confUrl_())+'">'
+        : '<div class="f"><label for="su_url">لينك الـ API (Web App)</label><input id="su_url" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" value="'+esc(c.url||'')+'"></div>')+
       '<div class="f"><label for="su_tok">مفتاح الربط</label><input id="su_tok" dir="ltr" type="password" autocomplete="off" placeholder="••••••••" value=""></div>'+
       '<button type="button" class="btn bp" id="su_go">🔗 ربط</button>'+
       '<p class="hint">البيانات دي بتتحفظ على الموبايل ده بس.</p></div></div>');
@@ -81,7 +131,7 @@
       var b=this; busy_(b,true,'جاري التجربة...');
       var old=cfg(); setCfg({url:u, token:t, at:Date.now()});
       call('ping',[]).then(function(){ notify('ok','✅ اتربط بنجاح'); setTimeout(function(){ location.reload(); },600); },
-        function(e){ busy_(b,false); setCfg(old); notify('er', (e && e.code==='AUTH') ? '🔒 مفتاح الربط غلط' : '❌ مش قادر أوصل للـ API: '+msgOf(e)); });
+        function(e){ busy_(b,false); setCfg(old); notify('er', (e && e.code==='AUTH') ? '🔒 مفتاح الربط غلط' : (e && e.code==='APIDOWN') ? msgOf(e) : '❌ مش قادر أوصل للـ API: '+msgOf(e)); });
     };
   }
   window.showSetup_ = showSetup_;
@@ -99,7 +149,7 @@
       (standalone ? '' : '<button type="button" class="btn bp" id="inst_btn" style="display:'+(_installEvt?'flex':'none')+'">📲 ثبّت التطبيق على الموبايل</button>'+
         (ios ? '<p class="hint">على الآيفون: زرار المشاركة ⬆️ ← "Add to Home Screen"</p>' : ''))+
       '<div class="seg"><button type="button" class="btn bs" id="ping_btn">🔄 اختبار الاتصال</button><button type="button" class="btn br" id="unlink_btn">⛔ فك الربط</button></div>'+
-      '<p class="hint">النسخة 7.7 — بيفتح من غير نت، والتسجيل وقت انقطاع النت بيتبعت أول ما يرجع.</p></div>');
+      '<p class="hint">النسخة 7.12 — بيفتح من غير نت، والتسجيل وقت انقطاع النت بيتبعت أول ما يرجع.</p></div>');
     set.insertBefore(card, set.firstChild);
     var ib=document.getElementById('inst_btn');
     if(ib) ib.onclick=function(){ if(!_installEvt) return; _installEvt.prompt(); _installEvt.userChoice.then(function(){ _installEvt=null; ib.style.display='none'; }); };

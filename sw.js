@@ -2,7 +2,7 @@
    • الواجهة بتتخزّن على الموبايل → التطبيق يفتح حتى من غير نت
    • الصفحة: الشبكة الأول (عشان التحديثات توصل) ولو مفيش نت/بطيئة → النسخة المحفوظة
    • الـ API (POST لـ Apps Script) مابيتخزّنش خالص */
-const VERSION = 'hr-v7.7.0';
+const VERSION = 'hr-v7.12.0';
 const SHELL = ['./', './index.html', './api.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 const FONTS = 'hr-fonts';
@@ -41,6 +41,12 @@ self.addEventListener('fetch', e => {
         .then(r => { if (r.ok && r.type === 'basic') { const copy = r.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); } return r; })
         .catch(() => caches.match('./index.html').then(r => r || caches.match('./')))
     );
+    return;
+  }
+  // [v7.11] config.js (لينك الـ API): الشبكة الأول عشان أي تعديل على GitHub يوصل على طول، والمحفوظ لو مفيش نت
+  if (url.pathname.endsWith('/config.js')) {
+    e.respondWith(fetch(req, {cache:'no-store'}).then(r => { if (r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put(req, copy)); } return r; })
+      .catch(() => caches.match(req).then(r => r || new Response('window.HR_CONFIG=window.HR_CONFIG||{};', {headers:{'Content-Type':'text/javascript'}}))));
     return;
   }
   // باقي الملفات: المحفوظ الأول

@@ -14,6 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HR System">
 <script>var K = {"PROJECT": "اسم المشروع", "WORK_START": "وقت بداية العمل", "WORK_END": "وقت نهاية العمل", "SHIFT": "نوع الشفت", "NSHIFT_START": "بداية شفت الليل", "NSHIFT_END": "نهاية شفت الليل", "NIGHT_FROM": "بداية الفترة الليلية", "NIGHT_TO": "نهاية الفترة الليلية", "F_DAY": "فاكتور نهاري", "F_NIGHT": "فاكتور ليلي", "F_HOL": "فاكتور أجازات رسمية", "RATE": "سعر الساعة", "BREAK_MIN": "مدة الراحة (دقيقة)", "LATE_LIMIT": "حد التأخير (دقيقة)", "CLOSE_FROM": "تقفيل الشهر — من يوم", "CLOSE_TO": "تقفيل الشهر — إلى يوم", "WEEK_OFF": "إجازة أسبوعية", "EMAIL": "إيميل التقرير", "REPORT_DAY": "يوم إرسال التقرير", "TARGET": "هدف ساعات الأوفرتايم الشهري", "SAHAR_TH": "حد ساعات السهر (OT)", "SAHAR_PER": "عدد أيام السهر للورقة", "GRACE_OUT": "دقايق تقريب الانصراف", "GRACE_IN": "دقايق تقريب الحضور", "RULES_OUT": "قواعد تقريب الانصراف", "RULES_IN": "قواعد تقريب الحضور", "EXT_METHOD": "طريقة الوردية الممتدة", "BREAK_PAID": "الراحة مدفوعة", "BREAK_MIN_SHIFT": "أقل مدة لخصم الراحة (ساعة)", "DST_MODE": "حساب تغيير التوقيت الصيفي", "OT_MODE": "طريقة احتساب الأوفرتايم", "FREEZE": "تجميد حتى تاريخ", "LEAVE_QUOTA": "رصيد الإجازات السنوي (يوم)", "OPEN_THR": "حد تحذير الشفت المفتوح (ساعة)", "ABSENT_AT": "تنبيه الغياب بعد الساعة", "WEEKLY_DAY": "يوم الملخص الأسبوعي", "PRECLOSE_DAYS": "تنبيه قبل التقفيل (أيام)", "REMIND_MISSING": "تذكير الأيام الناقصة", "LEAVE_PAPER_TYPES": "إجازات محتاجة ورقة", "IMG_PRIVACY": "خصوصية الصور", "CONFIRMED_ABSENT": "أيام غياب مؤكدة", "LAST_REPORT": "آخر تقرير مرسل", "LAST_MISSING_REMIND": "آخر تذكير أيام ناقصة", "LAST_ABSENT_ALERT": "آخر تنبيه غياب", "LAST_WEEKLY": "آخر ملخص أسبوعي", "LAST_PRECLOSE": "آخر تنبيه تقفيل", "LAST_FORGOT": "آخر تنبيه نسيان", "LAST_SAHAR_ALERT": "آخر تنبيه سهر", "OLD_FORM_URL": "رابط النموذج"};</script>
+<script src="config.js"></script>
 <script src="api.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -415,6 +416,10 @@ button,input,select{font-family:inherit;color:inherit}
 .holrow input:focus{outline:0;border-color:var(--pri)}
 .holrow input[type=date]{width:132px;direction:ltr}
 .holrow input[type=text]{flex:1;min-width:50px}
+/* [v7.10] على الموبايل الاسم والتاريخ كانوا بيتقطعوا ("عي"، "01/07/202") — الاسم بقى سطر لوحده */
+.holrow{flex-wrap:wrap}
+.holrow input[type=text]{flex:1 1 100%;order:-1;font-size:13px;font-weight:600}
+.holrow input[type=date]{flex:1 1 auto;width:auto;min-width:130px}
 .holrow button{display:grid;place-items:center;border:0;border-radius:10px;padding:8px 10px;font-size:13px;cursor:pointer}
 .hsave{background:var(--green-s);color:var(--green)}
 .hdel{background:var(--red-s);color:var(--red)}
@@ -645,6 +650,17 @@ body::before{display:block;content:'';position:fixed;inset:-10% -20%;height:auto
 .bento > :nth-child(4){animation-delay:.2s} .bento > :nth-child(5){animation-delay:.25s} .bento > :nth-child(6){animation-delay:.3s} .bento > :nth-child(7){animation-delay:.35s}
 .pane.on{animation:paneIn .35s cubic-bezier(.2,.8,.2,1)}
 @keyframes paneIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* [v7.9] كروت بتتفتح وتتقفل (فورم إضافة يوم/إجازة) */
+details.fold>summary{list-style:none;cursor:pointer;margin:0;user-select:none;-webkit-tap-highlight-color:transparent}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:'';margin-inline-start:auto;width:9px;height:9px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .25s}
+details.fold[open]>summary{margin-bottom:12px}
+details.fold[open]>summary::after{transform:rotate(-135deg)}
+/* [v7.9] شريط الحفظ */
+.savebar{position:fixed;z-index:52;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom,0px));max-width:456px;margin:0 auto;display:none;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 8px;padding-inline-start:16px;border-radius:20px;background:var(--glass2);border:1px solid var(--g-edge);box-shadow:var(--g-shadow);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);font-size:13px;font-weight:700}
+.savebar.show{display:flex;animation:rise .35s cubic-bezier(.2,.8,.2,1)}
+.savebar .btn{width:auto;margin:0;padding:10px 18px}
 
 /* الأزرار: زجاج */
 .bs{background:var(--glass);border:1px solid var(--g-edge);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
@@ -965,7 +981,7 @@ function renderStat_(res){
     h+='<div class="sm-list">';
     res.rows.forEach(function(x){
       var sub=[arDay_(x.date)]; if(x.tag) sub.push(x.tag);
-      var times=(x.in||x.out) ? esc((x.in||'—')+' ← '+(x.out||'—')) : '';
+      var times=(x.in||x.out) ? esc((x.in||'—')+' → '+(x.out||'—')) : '';   // [v7.9] الخانة LTR — السهم ← كان بيتقري "من الانصراف للحضور"
       h+='<div class="sm-row"><div class="sm-d">'+esc(x.date)+'<small>'+esc(sub.join(' · '))+'</small></div>'+
          (times?'<div class="sm-t">'+times+'</div>':'')+
          (x.val!=null?'<div class="sm-v">'+esc(x.val)+'</div>':'')+'</div>';
@@ -1033,7 +1049,8 @@ function renderLog_(res){
        (d.frozen?'<span class="badge frz" title="فترة متجمّدة — الورقة والملاحظات والصور بس">🔒</span> ':'')+'<button type="button" class="mini" onclick="editDay('+d.rowNum+')" aria-label="تعديل يوم '+esc(d.date)+'">✏️ تعديل</button>'+'</span></div>';
     if(d.type!=='إجازة' && d.type!=='مستند'){
       h+='<div class="mid"><span>⏰ '+esc(d.in||'—')+'</span><span>🏠 '+esc(d.out||'—')+(d.outDate && d.outDate!==d.date ? ' <small>('+esc(d.outDate)+')</small>' : '')+'</span>';
-      if(d.otTotal>0) h+='<span class="ot">OT '+d.otTotal+'س = '+fmtMoney(d.amt)+'ج</span>';
+      // [v7.9] "OT" بالإنجليزي جنب أرقام وسط كلام عربي كان بيتقلب ("5 OTس") — بقت بالعربي ومعزولة
+      if(d.otTotal>0) h+='<span class="ot">أوفرتايم <bdi>'+d.otTotal+'</bdi> س · <bdi>'+fmtMoney(d.amt)+'</bdi> ج</span>';
       h+='</div>';
     }
     var imgs='';
@@ -1094,6 +1111,8 @@ function updateTasksEmpty_(){
 function renderNeed_(s){
   var el=gid('needCard'); if(!el) return;
   var it=[];
+  // [v7.10] شفت مفتوح من بدري كان بيظهر جنبه "✅ مفيش حاجة مستنياك"
+  if(s.openShift && s.openShift.stale) it.push(['⏰ حضور مفتوح من '+s.openShift.in+' يوم '+s.openShift.date+' — سجّل الانصراف أو عدّل اليوم', "tab('log')"]);
   if(s.missing && s.missing.count) it.push(['❓ '+s.missing.count+' يوم مفيهم تسجيل — إجازة ولا نسيت؟', "goTo_('missCard')"]);
   var lp=(s.leavePap&&s.leavePap.count)||0;
   if(lp) it.push(['📎 '+lp+' يوم إجازة من غير ورقة', "goTo_('lvCard')"]);
@@ -1156,6 +1175,7 @@ function missForgot(d){
   closeTasks();
   tab('log');
   setTimeout(function(){
+    var fc=gid('addDayCard'); if(fc) fc.open=true;   // [v7.9] الفورم بقى بيتقفل
     sv('a_date', d);
     var f=gid('a_in'); if(f){ f.scrollIntoView({behavior:'smooth',block:'center'}); try{ f.focus(); }catch(e){} }
     notify('ok','✍️ اكتب الحضور والانصراف ليوم '+d+' وبعدين اضغط ➕ إضافة');
@@ -1232,6 +1252,7 @@ function warnHtml_(s){
   return h;
 }
 var _openT=null;
+function todayStr_(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function renderOpen_(o){
   var el=gid('openBar'); if(!el) return;
   if(_openT){ clearInterval(_openT); _openT=null; }
@@ -1240,7 +1261,7 @@ function renderOpen_(o){
   function draw(){
     var mins=Math.max(0, Math.floor(o.hours*60 + (Date.now()-loadedAt)/60000));
     var stale = (mins/60) >= o.thr;
-    el.innerHTML='<div class="openbar'+(stale?' stale':'')+'">'+(stale?'⚠️ ':'🟢 ')+'شغّال من '+esc(o.in)+(o.date?' (<bdi>'+esc(o.date)+'</bdi>)':'')+
+    el.innerHTML='<div class="openbar'+(stale?' stale':'')+'">'+(stale?'⚠️ ':'🟢 ')+'شغّال من '+esc(o.in)+(o.date && o.date!==todayStr_()?' (<bdi>'+esc(o.date)+'</bdi>)':'')+
       ' — بقاله '+Math.floor(mins/60)+'س '+(mins%60)+'د'+(stale?' — نسيت تسجّل الانصراف؟':'')+'</div>';
   }
   draw(); _openT=setInterval(draw,30000);
@@ -1248,6 +1269,8 @@ function renderOpen_(o){
 function renderExtra_(s){
   var set=function(i,v){ var e=gid(i); if(e) e.textContent=v; };
   set('s_late', s.lateDays||0); set('s_ota', s.otTotal||0); set('s_pap', ((s.sahar&&s.sahar.count)||0)+((s.leavePap&&s.leavePap.count)||0));
+  // [v7.10] صفر أوراق ناقصة كان بيظهر بالأحمر — الأحمر بس لو فيه حاجة ناقصة فعلاً
+  var pn=document.querySelector('.t-pap .t-num'); if(pn){ var np=((s.sahar&&s.sahar.count)||0)+((s.leavePap&&s.leavePap.count)||0); pn.classList.toggle('neg', np>0); pn.style.color = np>0 ? '' : 'var(--c-green)'; }
   var parts=['⏱️ ساعات العمل: '+(s.worked||0)];
   if(s.avgWorked) parts.push('متوسط '+s.avgWorked+' س/يوم');
   if(s.lateMins) parts.push('تأخير '+s.lateMins+' د');
@@ -1543,7 +1566,7 @@ function renderMoneyBar_(s){
 // [v7.5] الأوفرتايم شهر بشهر (آخر 6 فترات)
 function renderChart_(h){
   var el=gid('otChart'); if(!el) return;
-  if(!h || !h.length){ el.innerHTML='<p class="hint">لسه مفيش بيانات</p>'; return; }
+  if(!h || !h.length || !h.some(function(x){ return num(x.ot)>0; })){ el.innerHTML='<p class="hint" style="text-align:center;padding:18px 0">📊 لسه مفيش أوفرتايم متسجّل — الأعمدة هتظهر أول ما تشتغل ساعات زيادة</p>'; return; }   // [v7.10]
   var mx=Math.max.apply(null,h.map(function(x){ return num(x.ot); }).concat([1]));
   var bars='', xs='';
   h.forEach(function(x){
@@ -1654,8 +1677,22 @@ function delDay(){
 }
 
 // ═══ التقرير ═══
+// [v7.9] الشهر بقى قايمة (قبل كده كان لازم تكتب "7/2026" بإيدك بالظبط)
+var AR_MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function fillMonths_(){
+  var sel=gid('r_my'); if(!sel || sel.options.length) return;
+  var d=new Date(); d.setDate(1); d.setMonth(d.getMonth()+1);
+  for(var i=0;i<18;i++){
+    var o=document.createElement('option'); o.value=(d.getMonth()+1)+'/'+d.getFullYear(); o.textContent=AR_MN[d.getMonth()]+' '+d.getFullYear();
+    sel.appendChild(o); d.setMonth(d.getMonth()-1);
+  }
+  // الافتراضي = آخر فترة اتقفلت (لو التقفيل 21→20 والنهاردة ≥ 21، الفترة الحالية تبع الشهر الجاي)
+  var sd=+(gv('c_sd')||21), ed=+(gv('c_ed')||20), now=new Date();
+  sel.selectedIndex = (sd>ed && now.getDate()>=sd) ? 1 : 2;
+}
 function rpt(fn){
-  var v=gv('r_my'); if(!v){ notify('er','أدخل الشهر/السنة (مثال 7/2026)'); return; }
+  fillMonths_();
+  var v=gv('r_my'); if(!v){ notify('er','اختار الشهر'); return; }
   notify('ok','⏳ جاري...');
   google.script.run.withSuccessHandler(handleRpt).withFailureHandler(function(e){ notify('er','❌ '+msgOf(e)); })[fn](v,_lang,_money);
 }
@@ -1675,6 +1712,17 @@ function openReport(html){
 }
 
 // ═══ الإعدادات ═══
+// [v7.9] تغييرات الضبط اللي ماتحفظتش: شريط "💾 حفظ" ثابت تحت بدل ما تنزل لآخر الصفحة
+var _setDirty=false;
+function setDirty_(v){ _setDirty=!!v; var b=gid('saveBar'); if(b) b.classList.toggle('show', _setDirty); }
+function setFieldEvt_(e){
+  var t=e.target; if(!t || !t.closest || !t.closest('#p-set')) return;
+  if(/^(c_hy|nh_|pv_)/.test(t.id||'') || t.closest('#holList,.holrow,#appCard,.savebar')) return;
+  setDirty_(true);
+}
+document.addEventListener('input', setFieldEvt_, true);
+document.addEventListener('change', setFieldEvt_, true);
+window.addEventListener('beforeunload', function(e){ if(_setDirty){ e.preventDefault(); e.returnValue=''; } });
 function loadSet(s){
   if(!s) return;
   sv('c_project',s[K.PROJECT]); sv('c_email',s[K.EMAIL]); sv('c_repday',s[K.REPORT_DAY]);
@@ -1696,6 +1744,8 @@ function loadSet(s){
   tsh();
   fillNewSet_(s);
 }
+// loadSet بيملا الخانات من الشيت — ده مش "تغيير"
+var _loadSet0=loadSet; loadSet=function(x){ _loadSet0(x); setDirty_(false); };
 function save(){
   var btn=gid('saveBtn');
   var ro=rulesStr('ro'), ri=rulesStr('ri'), noRound=gid('c_noround').checked;
@@ -1717,7 +1767,7 @@ function save(){
   if(noRound){ d[K.GRACE_OUT]='0'; d[K.GRACE_IN]='0'; }
   var nx=newSetValues_(); for(var k in nx) d[k]=nx[k];
   google.script.run
-    .withSuccessHandler(function(rz){ busy_(btn,false); notify(rz.ok?'ok':'er',rz.msg); if(rz.ok) loadStats(); })
+    .withSuccessHandler(function(rz){ busy_(btn,false); notify(rz.ok?'ok':'er',rz.msg); if(rz.ok){ setDirty_(false); loadStats(); } })
     .withFailureHandler(function(e){ busy_(btn,false); notify('er','❌ '+msgOf(e)); })
     .saveSettingsUI(d);
 }
@@ -1830,7 +1880,7 @@ html,body{overflow-anchor:none}   /* الصفحة ماتتزحلقش لوحده�
 
 <header class="hdr">
   <div class="hdr-in">
-    <div class="hdr-txt"><h1 id="pgTitle">الرئيسية</h1><div class="sub"><span id="h_date"></span><span id="h_period" style="display:none"></span></div></div>
+    <div class="hdr-txt"><h1 id="pgTitle">الرئيسية</h1><div class="sub"><span id="h_date"></span><span id="h_stale" style="display:none;color:var(--c-amber)" onclick="refreshPage_()"> · ⚠️ مش متحدّث — اضغط للتحديث</span><span id="h_period" style="display:none"></span></div></div>
     <button type="button" class="oq" id="oqPill" style="display:none" onclick="oqFlush_(true)"></button>
     <button type="button" class="rbtn" id="refBtn" onclick="refreshPage_()" aria-label="تحديث" data-ic="refresh"></button>
     <button type="button" class="theme-btn" id="themeBtn" onclick="cycleTheme()" aria-label="تغيير الثيم"></button>
@@ -1852,7 +1902,7 @@ html,body{overflow-anchor:none}   /* الصفحة ماتتزحلقش لوحده�
     <div id="chipHost"></div>
     <div class="act-row">
       <button type="button" class="act-main" id="actBtn" onclick="quickToggle_()"><span id="actIc" style="display:contents"></span><span id="actLbl">سجّل حضور</span></button>
-      <button type="button" class="act-cam" id="actCam" onclick="doCheck(_actType)" aria-label="تسجيل مع صورة البصمة" title="تسجيل مع صورة البصمة" data-ic="camera"></button>
+      <button type="button" class="act-cam" id="actCam" onclick="doCheck(_actType, true)" aria-label="تسجيل مع صورة البصمة" title="تسجيل مع صورة البصمة" data-ic="camera"></button>
     </div>
     <div class="act-hint">لمسة واحدة بتسجّل بالوقت الحالي · 📷 لو عايز تصوّر البصمة</div>
     <button type="button" class="act-alt" id="actAlt" onclick="doCheck('out')">نسيت تسجّل الحضور؟ سجّل انصراف</button>
@@ -1860,7 +1910,9 @@ html,body{overflow-anchor:none}   /* الصفحة ماتتزحلقش لوحده�
 
   <div class="card" id="camCard" style="display:none">
     <div class="ct" id="camTitle">📷 تسجيل</div>
-    <div class="f"><label>📸 صورة البصمة (اختياري)</label><input type="file" id="camInput" accept="image/*" data-hint="اختياري — سجّل على طول أو صوّر البصمة" onchange="onPhotoSelected(this)"></div>
+    <div class="f"><label>📸 صورة البصمة (اختياري)</label><input type="file" id="camInput" accept="image/*" capture="environment" data-hint="اضغط هنا والكاميرا هتفتح على طول" onchange="onPhotoSelected(this)">
+      <input type="file" id="galInput" accept="image/*" data-up="1" hidden onchange="useGallery_(this)">
+      <button type="button" class="act-alt" style="margin-top:6px" onclick="gid('galInput').click()">🖼️ أو اختار صورة من الاستديو</button></div>
     <div id="camStatus" class="hint" style="margin:-4px 0 10px"></div>
     <button type="button" class="btn bg" onclick="confirmCheck()" id="confirmBtn">✅ تسجيل</button>
     <button type="button" class="btn bs" onclick="cancelCam()">❌ إلغاء</button>
@@ -1953,7 +2005,7 @@ html,body{overflow-anchor:none}   /* الصفحة ماتتزحلقش لوحده�
 </div>
 
 <!-- ═══════════════════════════════════════════════════════
-     Panes.html — التابات المشتركة بين WebApp و SettingsSidebar (v7.2)
+     Panes.html — التابات المشتركة بين WebApp و SettingsSidebar (v7.9)
      السجل + التقرير + الضبط + نافذة التعديل + نافذة المهام
      بيتحمّل بـ include('Panes') — المنطق بتاعها كله في Shared.html
      ═══════════════════════════════════════════════════════ -->
@@ -1966,8 +2018,8 @@ html,body{overflow-anchor:none}   /* الصفحة ماتتزحلقش لوحده�
     <div id="loglist"><div class="ld"><div class="sp"></div>جاري التحميل...</div></div>
   </div>
 
-  <div class="card">
-    <div class="ct">➕ إضافة يوم سابق</div>
+  <details class="card fold" id="addDayCard">
+    <summary class="ct">➕ إضافة يوم سابق</summary>
     <div class="f"><label for="a_date">التاريخ (يوم الحضور)</label><input type="date" id="a_date"></div>
     <div class="row">
       <div class="f"><label for="a_in">حضور</label><input type="time" id="a_in"></div>
@@ -1988,10 +2040,10 @@ html,body{overflow-anchor:none}   /* الصفحة ماتتزحلقش لوحده�
     <div class="f"><label>📎 ورقة HR</label><input type="file" id="a_doc" accept="image/*"></div>
     <button type="button" class="btn bg" onclick="addDay()" id="addDayBtn">➕ إضافة اليوم</button>
     <p class="hint">الصور بتتضغط قبل الرفع (800px) عشان متتقلش على النت</p>
-  </div>
+  </details>
 
-  <div class="card">
-    <div class="ct">🏖️ إضافة إجازة سابقة</div>
+  <details class="card fold" id="addLeaveCard">
+    <summary class="ct">🏖️ إضافة إجازة سابقة</summary>
     <div class="row">
       <div class="f"><label for="l_from">من</label><input type="date" id="l_from"></div>
       <div class="f"><label for="l_to">إلى</label><input type="date" id="l_to"></div>
@@ -1999,7 +2051,7 @@ html,body{overflow-anchor:none}   /* الصفحة ماتتزحلقش لوحده�
     <div class="f"><label for="l_type">نوع الإجازة</label><select id="l_type"><option>سنوية</option><option>مرضية</option><option>طارئة</option><option>بدون راتب</option><option>رسمية</option></select></div>
     <button type="button" class="btn bo" onclick="addLeave()" id="addLeaveBtn">🏖️ إضافة الإجازة</button>
     <p class="hint">الحد الأقصى 60 يوم في المرة — الإجازة الأسبوعية والأعياد والأيام اللي عليها حضور أو إجازة بالفعل بتتخطّى</p>
-  </div>
+  </details>
   <button type="button" class="btn bs" onclick="recalc()" id="recalcBtn">🧮 إعادة حساب كل الأوفرتايم</button>
 </div>
 
@@ -2077,7 +2129,7 @@ html,body{overflow-anchor:none}   /* الصفحة ماتتزحلقش لوحده�
   </div>
   <div class="card">
     <div class="ct">📑 شهر معيّن</div>
-    <div class="f"><label for="r_my">الشهر/السنة</label><input type="text" id="r_my" placeholder="7/2026" inputmode="numeric" dir="ltr"></div>
+    <div class="f"><label for="r_my">الشهر</label><select id="r_my"></select><p class="hint">الشهر = شهر تقفيل الفترة (مثلاً "نوفمبر" = من 21 أكتوبر لـ 20 نوفمبر لو التقفيل 21→20)</p></div>
     <div class="seg">
       <button type="button" class="btn bs" onclick="rpt('showReport')">👁️ عرض</button>
       <button type="button" class="btn bs" onclick="rpt('emailReport')">📧 إرسال</button>
@@ -2178,6 +2230,7 @@ html,body{overflow-anchor:none}   /* الصفحة ماتتزحلقش لوحده�
   </div>
 
   <button type="button" class="btn bp" onclick="save()" id="saveBtn">💾 حفظ الإعدادات</button>
+  <div class="savebar" id="saveBar" role="status"><span>✏️ عندك تغييرات ماتحفظتش</span><button type="button" class="btn bp" onclick="save()">💾 حفظ</button></div>
 </div>
 
 
@@ -2215,12 +2268,20 @@ function renderCachedBoot_(){   // بتتنادى في آخر السكريبت (
 }
 google.script.run
   .withSuccessHandler(function(b){ loadSet(b.settings); renderStats_(b.stats); saveBoot_({settings:b.settings}); oqUpdate_(); oqFlush_(); })
-  .withFailureHandler(function(e){ toast('er', isNetErr_(e) ? '📴 مفيش نت — تقدر تسجّل حضور/انصراف وهيتبعتوا أول ما النت يرجع' : '❌ خطأ في التحميل: '+msgOf(e)); oqUpdate_(); renderSmartOffline_(); })
+  .withFailureHandler(function(e){
+    if(e && (e.code==='SETUP' || e.code==='AUTH')){ oqUpdate_(); return; }
+    var cached=!!bootCache_();   // [v7.12] لو آخر بيانات ظاهرة قدامك، علامة صغيرة بس بدل رسالة حمرا
+    if(cached && isNetErr_(e) && e.code!=='APIDOWN') setStale_(true);
+    else toast('er', isNetErr_(e) ? netMsg_(e,'📴 مفيش نت — تقدر تسجّل حضور/انصراف وهيتبعتوا أول ما النت يرجع') : '❌ خطأ في التحميل: '+msgOf(e));
+    oqUpdate_(); renderSmartOffline_();
+  })
   .getBootData();
 
 // ═══ Tabs ═══
 function tab(id){
   var ids=['home','log','rpt','set'], titles={home:'الرئيسية',log:'السجل',rpt:'التقرير',set:'الضبط'};
+  if(id!=='set' && typeof _setDirty!=='undefined' && _setDirty && gid('p-set').classList.contains('on')) toast('er','✏️ تغييرات الضبط لسه ماتحفظتش — ارجع للضبط واضغط 💾 حفظ');
+  if(id==='rpt' && typeof fillMonths_==='function') fillMonths_();
   gid('pgTitle').textContent=titles[id]||'';
   var btns=document.querySelectorAll('.tb');
   for(var i=0;i<btns.length;i++){ var on=ids[i]===id; btns[i].classList.toggle('on', on); if(on) btns[i].setAttribute('aria-current','page'); else btns[i].removeAttribute('aria-current'); }
@@ -2257,11 +2318,21 @@ function refreshPage_(){
 }
 
 // ═══ الداشبورد ═══
+// [v7.12] التحديث اللي في الخلفية (بعد تسجيل، أو لما ترجع للتطبيق) مابيطلّعش رسالة لو فشل — البيانات اللي قدامك
+// فضلت زي ما هي، وفيه علامة صغيرة فوق "⚠️ مش متحدّث". الرسالة بتظهر بس لو انت اللي ضغطت تحديث
 function loadStats(showMsg){
   google.script.run
-    .withSuccessHandler(function(s){ if(!s) return; renderStats_(s); if(showMsg) toast('ok','✅ تم التحديث'); })
-    .withFailureHandler(function(e){ toast('er', isNetErr_(e) ? '📴 مفيش نت دلوقتي' : '❌ تعذر تحميل الإحصائيات: '+msgOf(e)); })
+    .withSuccessHandler(function(s){ if(!s) return; renderStats_(s); setStale_(false); if(showMsg) toast('ok','✅ تم التحديث'); })
+    .withFailureHandler(function(e){
+      if(e && e.code==='AUTH') return;
+      setStale_(true);
+      if(showMsg || !_lastStats) toast('er', isNetErr_(e) ? netMsg_(e,'📴 مفيش نت دلوقتي') : '❌ تعذر تحميل الإحصائيات: '+msgOf(e));
+    })
     .getStats();
+}
+function setStale_(on){
+  var el=gid('h_stale'); if(!el) return;
+  el.style.display = on ? 'inline' : 'none';
 }
 function renderStats_(s, fromCache){
   if(!fromCache){ _lastStats=Date.now(); saveBoot_({stats:s}); }
@@ -2283,12 +2354,12 @@ function renderSmart_(s){
   _smart = {mode:mode, o:o, s:s, at:Date.now()};
   gid('actCard').className='hero-act tile '+mode;
   gid('actIc').innerHTML=ic(o?'logout':'login');
-  gid('actLbl').textContent = o ? 'سجّل انصراف' : (mode==='done' ? 'سجّل حضور (شفت تاني)' : 'سجّل حضور');
+  gid('actLbl').textContent = o ? 'سجّل انصراف' : (mode==='done' ? 'سجّل شفت تاني' : 'سجّل حضور');
   renderFab_();
-  gid('actAlt').style.display = o ? 'none' : 'block';
+  gid('actAlt').style.display = (mode==='idle' && !s.todayLeave) ? 'block' : 'none';   // [v7.10] كان بيظهر حتى بعد ما تخلّص اليوم
   gid('actState').textContent = o ? (o.stale ? '⚠️ مفتوح من بدري' : '🟢 شغّال دلوقتي') : (mode==='done' ? '✅ خلّصت النهاردة' : (s.todayLeave ? '🏖️ إجازة' : '⚪ لسه مسجلتش'));
   var sub='';
-  if(o) sub='شغّال من '+o.in+(o.date && o.date!==s.today ? ' ('+o.date+')' : '')+(o.stale ? ' — نسيت الانصراف؟' : '');
+  if(o) sub='شغّال من '+o.in+(o.date && o.date!==s.today ? ' '+relDay_(o.date, s.today) : '')+(o.stale ? ' — نسيت الانصراف؟' : '');
   else if(mode==='done') sub='مدة الشغل النهاردة';
   else sub='الساعة دلوقتي';
   gid('actSub').textContent=sub;
@@ -2301,6 +2372,12 @@ function tickSmart_(){
   if(m==='open'||m==='stale'){ var o=_smart.o; el.textContent=dur_(o.hours*36e5 + (Date.now()-_smart.at), true); }
   else if(m==='done'){ var a=hm_(_smart.s.todayIn), b=hm_(_smart.s.todayOut); var d=b-a; if(d<0) d+=1440; el.textContent=isNaN(d)?'—':dur_(d*6e4,false); }
   else { var n=new Date(); el.textContent=(n.getHours()<10?'0':'')+n.getHours()+':'+(n.getMinutes()<10?'0':'')+n.getMinutes(); }
+}
+/** [v7.10] "إمبارح" / "الأربع 25" بدل التاريخ الطويل اللي كان بيتكسر على 3 سطور */
+function relDay_(ds, today){
+  var d=new Date(ds+'T12:00:00'), t=new Date(today+'T12:00:00'); if(isNaN(d)||isNaN(t)) return ds;
+  var diff=Math.round((t-d)/864e5);
+  return diff===1 ? 'إمبارح' : (AR_DAYS[d.getDay()]+' '+d.getDate());
 }
 /** مدة الدوام الرسمي (بالدقايق) من إعدادات الشفت */
 function shiftMins_(){
@@ -2325,7 +2402,7 @@ function renderDayBar_(){
   var f=function(mn){ return Math.floor(mn/60)+':'+String(mn%60).padStart(2,'0'); };
   gid('d_leg').innerHTML='<span><span class="dot" style="background:var(--c-green)"></span>دوام '+f(reg)+'</span>'
     +(ot?'<span><span class="dot" style="background:var(--c-amber)"></span>أوفرتايم '+f(ot)+'</span>':'')
-    +(left?'<span><span class="dot" style="background:var(--card3)"></span>فاضل '+f(left)+'</span>':'');
+    +(left?'<span><span class="dot" style="background:var(--card3)"></span>'+(m==='done'?'أقل من الدوام بـ ':'فاضل ')+f(left)+'</span>':'');
 }
 function renderSmartOffline_(){ if(!_smart) renderSmart_({openShift:null,todayIn:'—',todayOut:'—',today:''}); }
 /** تحديث فوري بعد التسجيل (قبل ما الإحصائيات ترجع من السيرفر) */
@@ -2381,7 +2458,7 @@ function quickToggle_(type){
     })
     .withFailureHandler(function(e){
       done();
-      if(isNetErr_(e)){ oqAdd_(item); applyLocal_(type, hhmm, true); }
+      if(isNetErr_(e)){ oqAdd_(item); applyLocal_(type, hhmm, true); if(e && e.code==='APIDOWN') toast('er', msgOf(e)+' — التسجيل اتحفظ على الموبايل لحد ما يتصلّح'); }
       else { _qLast=0; toast('er','❌ '+msgOf(e)); loadStats(); }
     })
     [fn](null, {id:item.id});
@@ -2399,7 +2476,8 @@ function quickToggle_(type){
 
 // ═══ حضور / انصراف (مع صورة البصمة) ═══
 var _checkType='', _photoData='', _photoBusy=false, _checkSending=false;
-function doCheck(type){
+// [v7.8] openCam: من زرار 📷 — الكاميرا بتفتح على طول (capture) من غير خطوة زيادة
+function doCheck(type, openCam){
   if(_checkSending){ toast('er','⏳ في تسجيل شغال دلوقتي — استنى يخلص الأول'); return; }
   _checkType=type; _photoData=''; _photoBusy=false;
   gid('camTitle').textContent = type==='in' ? '⏰ تسجيل حضور' : '🏠 تسجيل انصراف';
@@ -2407,6 +2485,15 @@ function doCheck(type){
   gid('confirmBtn').disabled=false;
   gid('camCard').style.display='block';
   gid('camCard').scrollIntoView({behavior:'smooth',block:'center'});
+  if(openCam){ try{ gid('camInput').click(); }catch(e){} }
+}
+/** صورة من الاستديو بدل الكاميرا: بتتحط في نفس الخانة عشان المعاينة والتجهيز يبقوا واحد */
+function useGallery_(g){
+  var f=g.files && g.files[0]; if(!f) return;
+  var cam=gid('camInput');
+  try{ var dt=new DataTransfer(); dt.items.add(f); cam.files=dt.files; cam.dispatchEvent(new Event('change')); }
+  catch(e){ onPhotoSelected(g); }
+  g.value='';
 }
 // [M18] الزرار بيتقفل لحد ما الصورة تخلص — مفيش تسجيل من غير صورة بالغلط
 function onPhotoSelected(input){
@@ -2451,7 +2538,9 @@ function hhmmNow_(ts){ var d=new Date(ts); return (d.getHours()<10?'0':'')+d.get
 // ═══ [v7.2] التسجيل من غير نت: بيتحفظ على الموبايل بوقته الحقيقي ويتبعت أول ما النت يرجع ═══
 var OQ_KEY='hr_queue', _oqBusy=false;
 function opId_(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,9); }
-function isNetErr_(e){ var m=msgOf(e); return (typeof navigator!=='undefined' && navigator.onLine===false) || /NetworkError|network|HTTP 0|Failed to fetch|Load failed|timed? ?out|connection/i.test(m); }
+// [v7.8] APIDOWN = النت شغال بس الشيت مش بيرد → التسجيل برضه يتحفظ في الطابور، بس الرسالة بتقول السبب الحقيقي
+function netMsg_(e, offlineMsg){ return (e && (e.code==='APIDOWN' || e.code==='TIMEOUT')) ? msgOf(e)+(e.code==='TIMEOUT'?' — جرّب تاني كمان شوية':'') : offlineMsg; }
+function isNetErr_(e){ if(e && (e.code==='APIDOWN' || e.code==='TIMEOUT' || e.code==='NET')) return true; var m=msgOf(e); return (typeof navigator!=='undefined' && navigator.onLine===false) || /NetworkError|network|HTTP 0|Failed to fetch|Load failed|timed? ?out|connection/i.test(m); }
 function oqGet_(){ try{ return JSON.parse(localStorage.getItem(OQ_KEY)||'[]'); }catch(e){ return []; } }
 function oqSet_(a){ try{ localStorage.setItem(OQ_KEY, JSON.stringify(a)); return true; }catch(e){ return false; } }
 function oqAdd_(item, behind){
@@ -2484,7 +2573,7 @@ function oqFlush_(manual){
     })
     .withFailureHandler(function(e){
       _oqBusy=false;
-      if(isNetErr_(e)){ if(manual) toast('er','📴 لسه مفيش نت'); return; }
+      if(isNetErr_(e)){ if(manual) toast('er', netMsg_(e,'📴 لسه مفيش نت')); return; }
       // [v7.7] قبل كده أي خطأ غير النت كان بيمسح التسجيل من الطابور في صمت (حتى لو السبب إن الربط محتاج يتجدد)
       if(e && (e.code==='AUTH' || e.code==='SETUP')){ toast('er','🔒 التسجيلات اللي مستنية محفوظة — هتتبعت بعد ما تربط التطبيق تاني'); return; }
       var q=oqGet_(), x=null; for(var i=0;i<q.length;i++) if(q[i].id===it.id) x=q[i];
@@ -2541,15 +2630,21 @@ function submitQuickLeave(){
 document.addEventListener('visibilitychange',function(){
   if(document.hidden) return;
   hdrDate_(); oqFlush_();
-  if(gid('p-home').classList.contains('on') && Date.now()-_lastStats>20000) loadStats();
+  // [v7.12] نستنى ثانية: الموبايل لما يصحى النت بياخد لحظة يرجع، والطلب اللي بيطلع فورًا كان بيفشل
+  if(gid('p-home').classList.contains('on') && Date.now()-_lastStats>20000) setTimeout(function(){ if(!document.hidden) loadStats(); }, 1000);
 });
 
 // ═══ التوست ═══
 function toast(t,m){
   var old=document.querySelector('.toast'); if(old) old.remove();
+  // التواريخ (2026-11-03) ماتتكسرش على سطرين ولا تتقلب وسط الكلام العربي
+  m=String(m).replace(/(\d{4})-(\d{2})-(\d{2})/g, '\u2066$1\u2011$2\u2011$3\u2069');
   var d=document.createElement('div'); d.className='toast '+t; d.setAttribute('role', t==='er'?'alert':'status'); d.textContent=m;
+  d.onclick=function(){ d.remove(); };   // [v7.9] لمسة تقفلها
   document.body.appendChild(d);
-  setTimeout(function(){ if(d.parentNode) d.remove(); }, t==='er'?6000:3500);
+  // [v7.9] المدة على قد طول الرسالة — الرسائل الطويلة (زي خطوات تظبيط النشر) كانت بتختفي قبل ما تتقري
+  var ms=Math.min(15000, Math.max(t==='er'?6000:3500, String(m).length*75));
+  setTimeout(function(){ if(d.parentNode) d.remove(); }, ms);
 }
 
 renderCachedBoot_();
